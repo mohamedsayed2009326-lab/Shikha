@@ -25,7 +25,15 @@ jobs:
         with: { name: AbuElsayed-debug-apk, path: src/app/build/outputs/apk/debug/app-debug.apk }
       - name: Unit tests
         working-directory: src
-        run: gradle testDebugUnitTest
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
+        run: |
+          for i in 1 2 3; do
+            gradle testDebugUnitTest && exit 0
+            echo "Attempt $i failed"
+            sleep 30
+          done
+          exit 1
       - name: Build signed release APK
         if: env.KS != ''
         working-directory: src
